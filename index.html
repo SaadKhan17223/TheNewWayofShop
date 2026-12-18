@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AURÉLE — Beauty, composed.</title>
+<meta name="description" content="AURÉLE is a luxury beauty atelier. Walk the shelf, drag your favourites into the basket, and build your ritual.">
+<meta name="theme-color" content="#120a08">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23120a08'/%3E%3Cpath d='M9 24V15a7 7 0 0 1 14 0v9' fill='none' stroke='%23e9b27a' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="intro-on">
+
+<!-- CINEMATIC OPENING -->
+<div class="gate" id="gate" aria-hidden="true">
+  <div class="gate-arch"></div>
+  <div class="gate-title">
+    <div class="gate-word" id="gateWord">AURÉLE</div>
+    <div class="gate-line"></div>
+    <div class="gate-sub">Beauty, composed.</div>
+  </div>
+  <button class="gate-skip" id="gateSkip">Skip</button>
+</div>
+
+<header class="nav" id="nav">
+  <a class="logo" href="#top">AURÉLE</a>
+  <nav class="nav-mid">
+    <a href="#collection">Collection</a>
+    <a href="#ritual">Ritual</a>
+    <a href="#journal">Journal</a>
+  </nav>
+  <button class="pill" id="cartBtn" aria-label="Open basket">Basket <span id="cartCount">0</span></button>
+</header>
+
+<main id="top">
+  <!-- HERO SCENE -->
+  <section class="hero" id="hero">
+    <div class="scene" id="scene">
+      <div class="bg" id="bg">
+        <div class="wall"></div>
+        <div class="arches" id="arches"></div>
+        <div class="floor-glow"></div>
+      </div>
+      <canvas class="motes" id="motes"></canvas>
+      <div class="vignette"></div>
+      <h1 class="headline" id="headline"><span>A little</span> <span>more</span> <em>radiance.</em></h1>
+      <p class="sub-headline">Drag your favourites to the basket</p>
+      <div class="counter"></div>
+      <div class="shelf" id="shelf"><div class="track" id="track"></div></div>
+      <button class="arrow left" id="prev" aria-label="Previous">‹</button>
+      <button class="arrow right" id="next" aria-label="Next">›</button>
+      <div class="grain"></div>
+    </div>
+
+    <div class="dock" id="dock">
+      <div class="dock-copy">
+        <h2>Make it<br>your ritual.</h2>
+        <p>Drag any piece into the basket — or tap to look closer.</p>
+      </div>
+      <button class="basket" id="basket" aria-label="Basket drop zone — open basket">
+        <svg viewBox="0 0 260 150" class="basket-svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="bk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3b4c4"/><stop offset="1" stop-color="#d9788f"/></linearGradient>
+          </defs>
+          <path d="M60 46 C60 -8 200 -8 200 46" fill="none" stroke="#d9788f" stroke-width="7" stroke-linecap="round"/>
+          <g class="bk-back" opacity=".55"><path d="M26 52 H234 L212 140 H48 Z" fill="#f6c6d2"/></g>
+          <g class="bk-drop" id="bkDrop"></g>
+          <path d="M26 52 H234 L212 140 Q211 144 206 144 H54 Q49 144 48 140 Z" fill="url(#bk)" fill-opacity=".28" stroke="#d9788f" stroke-width="4" stroke-linejoin="round"/>
+          <g stroke="#d9788f" stroke-width="3" stroke-linecap="round" opacity=".9">
+            <path d="M34 78 H226 M41 104 H219 M47 126 H213"/>
+            <path d="M62 52 L70 142 M92 52 L95 144 M122 52 L122 144 M152 52 L149 144 M182 52 L180 144 M212 52 L204 142 M232 52 L214 138"/>
+          </g>
+          <rect x="18" y="44" width="224" height="12" rx="6" fill="#e58aa1"/>
+        </svg>
+        <span class="basket-hint">Drop here</span>
+      </button>
+      <div class="device" aria-live="polite">
+        <div class="device-screen">
+          <small>Your total</small>
+          <strong id="total">€0.00</strong>
+        </div>
+        <button class="device-btn" id="checkoutBtn">View basket</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MANIFESTO -->
+  <section class="manifesto" id="manifesto">
+    <p class="eyebrow">The Atelier</p>
+    <p class="manifesto-text" id="manifestoText">We compose beauty the way a perfumer composes a scent — slowly, in layers, with nothing wasted. Skin-first formulas. Pigments that melt in. Packaging made to be kept. Everything on this shelf was made to give you a little more glow, every single day.</p>
+  </section>
+
+  <!-- COLLECTION -->
+  <section class="collection" id="collection">
+    <div class="section-head">
+      <p class="eyebrow">The Collection</p>
+      <h2>Eight pieces.<br><em>One quiet glow.</em></h2>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- MARQUEE -->
+  <section class="marquee" aria-hidden="true">
+    <div class="marquee-track"><span>Squalane</span><i>✦</i><span>Rose hip</span><i>✦</i><span>Vitamin C</span><i>✦</i><span>Raw honey</span><i>✦</i><span>Peony</span><i>✦</i><span>Oud</span><i>✦</i><span>Shea</span><i>✦</i>
+      <span>Squalane</span><i>✦</i><span>Rose hip</span><i>✦</i><span>Vitamin C</span><i>✦</i><span>Raw honey</span><i>✦</i><span>Peony</span><i>✦</i><span>Oud</span><i>✦</i><span>Shea</span><i>✦</i></div>
+  </section>
+
+  <!-- RITUAL -->
+  <section class="ritual" id="ritual">
+    <div class="section-head">
+      <p class="eyebrow">The Ritual</p>
+      <h2>Three minutes,<br><em>three moves.</em></h2>
+    </div>
+    <div class="steps">
+      <article class="step reveal"><span class="num">01</span><h3>Prime</h3><p>Press two drops of Radiance serum into damp skin, then seal with Cloud Cream. Skin first, always.</p></article>
+      <article class="step reveal"><span class="num">02</span><h3>Glow</h3><p>Sweep Petal Cheek high on the cheekbones with the Halo brush. Build until the light looks like yours.</p></article>
+      <article class="step reveal"><span class="num">03</span><h3>Finish</h3><p>Melt a little balm over lips and lids, add Velvet Rouge, and a trace of Nuit d'Or at the pulse points.</p></article>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section class="journal" id="journal">
+    <div class="section-head">
+      <p class="eyebrow">Journal</p>
+      <h2>Kind words,<br><em>in good light.</em></h2>
+    </div>
+    <div class="reviews">
+      <blockquote class="reveal"><div class="stars">★★★★★</div><p>The balm is the first thing I reach for every morning. My skin looks lit from within and nothing feels heavy.</p><cite>Camille R. — Paris</cite></blockquote>
+      <blockquote class="reveal"><div class="stars">★★★★★</div><p>I bought the blush for the compact and stayed for the pigment. It melts in like it was made for my skin.</p><cite>Aanya M. — London</cite></blockquote>
+      <blockquote class="reveal"><div class="stars">★★★★★</div><p>Nuit d'Or smells like a candlelit room. Three people have asked what I'm wearing this week alone.</p><cite>Leïla K. — Dubai</cite></blockquote>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="foot-big">AURÉLE</div>
+  <form class="news" id="news">
+    <label for="email">Letters from the atelier — no noise, just glow.</label>
+    <div class="news-row"><input id="email" type="email" placeholder="Your email" required><button type="submit">Subscribe</button></div>
+  </form>
+  <div class="foot-bottom"><span>© 2026 AURÉLE Atelier. A concept store.</span><span>Shipping · Returns · Privacy</span></div>
+</footer>
+
+<!-- QUICK VIEW -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-back" data-close></div>
+  <div class="quick" role="dialog" aria-modal="true" aria-labelledby="qName">
+    <button class="x" data-close aria-label="Close">✕</button>
+    <div class="quick-art" id="qArt"></div>
+    <div class="quick-info">
+      <p class="eyebrow" id="qKind"></p>
+      <h3 id="qName"></h3>
+      <div class="rate"><span class="stars" id="qStars"></span><small id="qRate"></small></div>
+      <p class="q-desc" id="qDesc"></p>
+      <p class="q-label">Choose your size</p>
+      <div class="sizes" id="qSizes"></div>
+      <p class="q-label">Key notes</p>
+      <ul class="notes" id="qNotes"></ul>
+      <div class="q-actions">
+        <button class="btn solid" id="qAdd">Add to basket</button>
+        <button class="btn outline" id="qBuy">Buy now</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CART DRAWER -->
+<div class="drawer" id="drawer" hidden>
+  <div class="modal-back" data-close-cart></div>
+  <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="Your basket">
+    <header><h3>Your basket</h3><button class="x" data-close-cart aria-label="Close">✕</button></header>
+    <div class="ship"><span id="shipText"></span><div class="bar"><i id="shipBar"></i></div></div>
+    <div class="lines" id="lines"></div>
+    <footer>
+      <div class="sub"><span>Subtotal</span><strong id="subTotal">€0.00</strong></div>
+      <button class="btn solid wide" id="payBtn">Checkout</button>
+      <small>Concept store — checkout is a demo.</small>
+    </footer>
+  </aside>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
