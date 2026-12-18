@@ -1,0 +1,29 @@
+{
+  "name": "nocte-parfums-de-nuit",
+  "version": "1.0.0",
+  "description": "NOCTÉ — a cinematic drag-and-drop night perfumery storefront",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SaadKhan17223/thenewwayofshop.git"
+  },
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/SaadKhan17223/thenewwayofshop/issues"
+  },
+  "homepage": "https://github.com/SaadKhan17223/thenewwayofshop#readme",
+  "devDependencies": {
+    "vite": "^6.4.6"
+  },
+  "dependencies": {
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
+    "@fontsource/bodoni-moda": "^5.3.1",
+    "gsap": "^3.15.1"
+  },
+  "private": true,
+  "type": "module"
+}
