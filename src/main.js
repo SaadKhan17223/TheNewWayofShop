@@ -3,9 +3,51 @@ import '@fontsource/bodoni-moda/500.css';
 import '@fontsource/bodoni-moda/600.css';
 import '@fontsource/bodoni-moda/400-italic.css';
 import '@fontsource-variable/hanken-grotesk';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
 import './style.css';
 import { gsap } from 'gsap';
 import { PRODUCTS, byId, bottleSVG } from './products.js';
+import { CONFIG } from './config.js';
+
+/* ───────────────────────── Product art: 3D sprites or SVG ───────────────────────── */
+let sprites = null; // Map id -> png data url, once the 3D bottles are rendered
+let world = null; // the three.js module, once loaded
+function bottleArt(p, cls = '') {
+  const src = sprites?.get(p.id);
+  if (src) return `<img class="bottle bottle-3d ${cls}" src="${src}" alt="" draggable="false" decoding="async" />`;
+  return bottleSVG(p, cls);
+}
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+function webglOK() {
+  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
+}
+const want3D = (CONFIG.productArt === '3d' || CONFIG.intro === '3d') && webglOK();
+const load3D = want3D
+  ? (async () => {
+      const [mod] = await Promise.all([
+        import('./three-world.js'),
+        document.fonts.load('500 40px "Bodoni Moda"'),
+        document.fonts.load('italic 400 40px "Bodoni Moda"'),
+        document.fonts.load('500 20px "Hanken Grotesk Variable"'),
+      ]);
+      world = mod;
+      return mod;
+    })().catch((e) => { console.warn('3D unavailable, using SVG art', e); return null; })
+  : Promise.resolve(null);
+load3D.then(async (mod) => {
+  if (!mod || CONFIG.productArt !== '3d') return;
+  try {
+    sprites = await mod.renderSprites(PRODUCTS);
+    applyArt();
+  } catch (e) { console.warn('Could not render 3D bottles, keeping SVG art', e); }
+});
+function applyArt() {
+  buildBelt();
+  buildIndex();
+  renderTray();
+  renderDrawer();
+}
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -96,7 +138,7 @@ function renderTray() {
     el.style.bottom = back ? '14px' : '0px';
     el.style.zIndex = back ? 1 : 2;
     el.style.transform = `rotate(${((i * 37) % 9) - 4}deg) scale(${back ? 0.88 : 1})`;
-    el.innerHTML = bottleSVG(p);
+    el.innerHTML = bottleArt(p);
     trayItems.appendChild(el);
   });
   if (ids.length > lastTrayCount && trayItems.lastElementChild && !REDUCED) {
@@ -194,7 +236,7 @@ let setW = 0;
 
 function itemHTML(p) {
   return `
-    <div class="item-bottle">${bottleSVG(p)}</div>
+    <div class="item-bottle">${bottleArt(p)}</div>
     <div class="coaster"></div>
     <div class="tag"><b>${p.name}</b><span>${money(p.price)}</span></div>`;
 }
@@ -264,7 +306,7 @@ track.addEventListener('pointerdown', (e) => {
     gx = r.left; gy = r.top;
     ghost = document.createElement('div');
     ghost.className = 'ghost';
-    ghost.innerHTML = bottleSVG(p);
+    ghost.innerHTML = bottleArt(p);
     ghost.style.width = r.width + 'px'; ghost.style.height = r.height + 'px';
     document.body.appendChild(ghost);
     gsap.set(ghost, { x: gx, y: gy });
@@ -361,6 +403,7 @@ function closeOverlay(el, after) {
     opacity: 0, duration: 0.3,
     onComplete: () => {
       el.hidden = true;
+      if (el.id === 'sheet') world?.unmountViewer();
       gsap.set([panel, back], { clearProps: 'all' });
       if (!$$('.sheet, .drawer, .receipt').some((o) => !o.hidden)) body.classList.remove('is-locked');
       lastFocus?.focus?.({ preventScroll: true });
@@ -389,8 +432,11 @@ const REVIEWS = [
 ];
 function openSheet(p, from) {
   sheetProduct = p;
+  const stage = $('.sheet-stage', sheet);
   $('.sheet-bottle', sheet).innerHTML = bottleSVG(p);
-  $('.sheet-caption', sheet).textContent = `Poured by hand in Paris, ${p.size}`;
+  const live = world && CONFIG.productArt === '3d';
+  stage.classList.toggle('is-3d', !!live);
+  $('.sheet-caption', sheet).textContent = live ? 'Drag to turn it in the light' : `Poured by hand in Paris, ${p.size}`;
   $('.sheet-kind', sheet).textContent = `${p.kind}, ${p.size}`;
   $('.sheet-name', sheet).textContent = p.name;
   $('.sheet-line', sheet).textContent = p.line;
@@ -410,6 +456,7 @@ function openSheet(p, from) {
     .map(([n, t]) => `<article class="review"><span class="stars" aria-hidden="true">★★★★★</span><p>“${t}”</p><footer><span class="avatar">${n[0]}${n.split(' ')[1][0]}</span>${n}</footer></article>`)
     .join('');
   openOverlay(sheet);
+  if (live) world.mountViewer($('.sheet-view', sheet), p);
   if (!REDUCED) {
     const tl = gsap.timeline();
     tl.from($('.sheet-backdrop', sheet), { opacity: 0, duration: 0.35 })
@@ -441,7 +488,7 @@ function renderDrawer() {
   $('.drawer-lines', drawer).innerHTML = [...cart.values()]
     .map(
       (l) => `<li class="line" data-key="${l.key}">
-        <div class="line-thumb">${bottleSVG(byId(l.ids[0]))}</div>
+        <div class="line-thumb">${bottleArt(byId(l.ids[0]))}</div>
         <div><b>${l.name}</b><small>${l.sub}</small></div>
         <div class="line-right">${money(l.unit * l.qty)}
           <div class="qty"><button type="button" data-q="-1" aria-label="One fewer ${l.name}">−</button><span>${l.qty}</span><button type="button" data-q="1" aria-label="One more ${l.name}">+</button></div>
@@ -491,7 +538,7 @@ function openReceipt() {
   const lines = [...cart.values()];
   const full = lines.reduce((s, l) => s + l.ids.reduce((a, id) => a + byId(id).price, 0) * l.qty, 0);
   const total = cartTotal();
-  const thumbs = [...new Set(lines.flatMap((l) => l.ids))].slice(0, 6).map((id) => bottleSVG(byId(id))).join('');
+  const thumbs = [...new Set(lines.flatMap((l) => l.ids))].slice(0, 6).map((id) => bottleArt(byId(id))).join('');
   $('#paper').innerHTML = `
     <div class="p-row p-mark">NOCTÉ</div>
     <div class="p-row p-title">Evening receipt</div>
@@ -542,18 +589,18 @@ function toast(msg) {
 function buildIndex() {
   $('.index-list').innerHTML = PRODUCTS.map(
     (p) => `<li><button type="button" class="row" data-id="${p.id}">
-      <span class="row-thumb">${bottleSVG(p)}</span>
+      <span class="row-thumb">${bottleArt(p)}</span>
       <span class="row-name">${p.name}<small>${p.kind}, ${p.size}</small></span>
       <span class="row-notes">${p.notes.top}, ${p.notes.heart.toLowerCase()}, ${p.notes.base.toLowerCase()}</span>
       <span class="row-price">${money(p.price)}</span>
       <span class="row-add">View</span>
     </button></li>`
   ).join('');
-  $('.index-list').addEventListener('click', (e) => {
-    const r = e.target.closest('.row');
-    if (r) openSheet(byId(r.dataset.id), r);
-  });
 }
+$('.index-list').addEventListener('click', (e) => {
+  const r = e.target.closest('.row');
+  if (r) openSheet(byId(r.dataset.id), r);
+});
 
 /* ───────────────────────── Top bar ───────────────────────── */
 addEventListener('scroll', () => $('.topbar').classList.toggle('is-scrolled', scrollY > 40), { passive: true });
@@ -587,7 +634,13 @@ function sceneIn(fast = false) {
 
 function runIntro() {
   const intro = $('#intro');
+  let done = false;
+  let tl = null;
+  let scene3d = null;
   const finish = () => {
+    if (done) return;
+    done = true;
+    scene3d?.dispose();
     intro.remove();
     body.classList.remove('is-intro');
   };
@@ -598,27 +651,76 @@ function runIntro() {
     return;
   }
   gsap.set('.niche-light', { opacity: 0 });
-  const tl = gsap.timeline();
-  tl.to('.intro-line', { opacity: 1, duration: 1.1, ease: 'power2.out' }, 0.3)
-    .to('.intro-line', { opacity: 0, y: -6, duration: 0.6, ease: 'power2.in' }, 2.0)
-    .to('.intro-match', { opacity: 1, duration: 0.08 }, 2.55)
-    .fromTo('.intro-match', { scale: 0.4, y: 10 }, { scale: 1, y: 0, duration: 0.5, ease: 'back.out(3)' }, 2.55)
-    .fromTo('.intro-glow', { opacity: 0, scale: 0.1 }, { opacity: 1, scale: 1, duration: 1.6, ease: 'expo.out' }, 2.55)
-    .fromTo('.intro-mark span', { opacity: 0, y: 50, filter: 'blur(16px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.3, stagger: 0.1, ease: 'power3.out' }, 2.8)
-    .fromTo('.intro-mark', { letterSpacing: '0.3em' }, { letterSpacing: '0.08em', duration: 2.2, ease: 'power3.out' }, 2.8)
-    .to('.intro-sub', { opacity: 1, duration: 0.9 }, 3.7)
-    .to('.intro-glow', { scale: 4, opacity: 0, duration: 1.4, ease: 'power2.in' }, 5.0)
-    .to(['.intro-mark', '.intro-sub', '.intro-match'], { opacity: 0, y: -24, filter: 'blur(10px)', duration: 0.9, ease: 'power2.in' }, 5.0)
-    .to('.intro-skip', { opacity: 0, duration: 0.3 }, 5.0)
-    .to(intro, { opacity: 0, duration: 0.9, ease: 'power1.inOut' }, 5.6)
-    .add(() => sceneIn(), 5.7)
-    .add(finish, 6.5);
 
-  $('.intro-skip').addEventListener('click', () => {
-    tl.kill();
-    gsap.to(intro, { opacity: 0, duration: 0.4, onComplete: finish });
+  // Shared first beat: one line of copy while the 3D world loads behind it.
+  const opening = gsap.timeline();
+  opening
+    .fromTo('.intro-line .wd', { opacity: 0, y: 10, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.9, stagger: 0.12, ease: 'power2.out' }, 0.3)
+    .to('.intro-line', { opacity: 0, y: -8, filter: 'blur(6px)', duration: 0.7, ease: 'power2.in' }, 1.9);
+
+  const skip = () => {
+    opening.kill();
+    tl?.kill();
+    gsap.to(intro, { opacity: 0, duration: 0.45, onComplete: finish });
     sceneIn(true);
-  });
+  };
+  $('.intro-skip').addEventListener('click', skip);
+
+  const run2D = () => {
+    tl = gsap.timeline({ delay: Math.max(0, 2.5 - opening.time()) });
+    tl.to('.intro-match', { opacity: 1, duration: 0.08 }, 0)
+      .fromTo('.intro-match', { scale: 0.4, y: 10 }, { scale: 1, y: 0, duration: 0.5, ease: 'back.out(3)' }, 0)
+      .fromTo('.intro-glow', { opacity: 0, scale: 0.1 }, { opacity: 1, scale: 1, duration: 1.6, ease: 'expo.out' }, 0)
+      .fromTo('.intro-mark span', { opacity: 0, y: 50, filter: 'blur(16px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.3, stagger: 0.1, ease: 'power3.out' }, 0.25)
+      .fromTo('.intro-mark', { letterSpacing: '0.3em' }, { letterSpacing: '0.08em', duration: 2.2, ease: 'power3.out' }, 0.25)
+      .to('.intro-sub', { opacity: 1, duration: 0.9 }, 1.15)
+      .to('.intro-glow', { scale: 4, opacity: 0, duration: 1.4, ease: 'power2.in' }, 2.45)
+      .to(['.intro-mark', '.intro-sub', '.intro-match'], { opacity: 0, y: -24, filter: 'blur(10px)', duration: 0.9, ease: 'power2.in' }, 2.45)
+      .to('.intro-skip', { opacity: 0, duration: 0.3 }, 2.45)
+      .to(intro, { opacity: 0, duration: 0.9, ease: 'power1.inOut' }, 3.05)
+      .add(() => sceneIn(), 3.15)
+      .add(finish, 4.0);
+  };
+
+  const run3D = (mod) => {
+    intro.classList.add('is-3d');
+    scene3d = mod.createIntro($('.intro-stage'), byId('ember-oud'));
+    const S = scene3d.state;
+    const flash = $('.intro-flash');
+    tl = gsap.timeline({ delay: Math.max(0, 2.35 - opening.time()) });
+    tl.add(() => scene3d.strike(), 0)
+      .fromTo(flash, { opacity: 0 }, { opacity: 0.5, duration: 0.04 }, 0)
+      .to(flash, { opacity: 0, duration: 0.7, ease: 'power2.out' }, 0.05)
+      .fromTo(S, { flame: 0 }, { flame: 1, duration: 0.6, ease: 'back.out(2.2)' }, 0)
+      .to(S, { env: 0.24, dust: 1, duration: 2.6, ease: 'power2.out' }, 0.15)
+      .to(S, { dolly: 1, duration: 5.4, ease: 'power2.inOut' }, 0)
+      .to(S, { spin: 0.35, duration: 5.4, ease: 'power2.inOut' }, 0)
+      .fromTo(S, { rimX: -6 }, { rimX: 6, duration: 2.4, ease: 'power1.inOut' }, 0.7)
+      .to(S, { rim: 1, duration: 1.2, ease: 'sine.out' }, 0.7)
+      .to(S, { rim: 0.12, duration: 1.2, ease: 'sine.in' }, 1.9)
+      .fromTo('.intro-mark span', { opacity: 0, y: 70, filter: 'blur(20px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.5, stagger: 0.11, ease: 'power3.out' }, 1.0)
+      .fromTo('.intro-mark', { letterSpacing: '0.42em' }, { letterSpacing: '0.12em', duration: 2.8, ease: 'power3.out' }, 1.0)
+      .fromTo('.intro-sub', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 1.0, ease: 'power2.out' }, 2.2)
+      // exit: push into the glass and let the light flood the frame
+      .to('.intro-skip', { opacity: 0, duration: 0.3 }, 3.7)
+      .to('.intro-sub', { opacity: 0, y: -8, duration: 0.5 }, 3.7)
+      .to('.intro-mark', { scale: 1.25, opacity: 0, filter: 'blur(14px)', duration: 1.1, ease: 'power2.in' }, 3.7)
+      .to(S, { push: 1, duration: 1.4, ease: 'power3.in' }, 3.7)
+      .to(S, { exposure: 5, duration: 1.4, ease: 'power2.in' }, 3.8)
+      .to(flash, { opacity: 1, duration: 0.55, ease: 'power1.in' }, 4.6)
+      .add(() => { scene3d.dispose(); scene3d = null; sceneIn(); }, 5.15)
+      .to(intro, { opacity: 0, duration: 1.1, ease: 'power1.out' }, 5.15)
+      .add(finish, 6.3);
+  };
+
+  if (CONFIG.intro === '3d' && want3D) {
+    Promise.race([load3D, wait(3400).then(() => null)]).then((mod) => {
+      if (done) return;
+      mod ? run3D(mod) : run2D();
+    });
+  } else {
+    run2D();
+  }
 }
 
 /* ───────────────────────── Boot ───────────────────────── */
