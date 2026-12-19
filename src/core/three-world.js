@@ -381,7 +381,7 @@ export async function renderSprites(products, { w = 330, h = 550 } = {}) {
     g.rotation.y = -0.32;
     scene.add(g);
     r.render(scene, cam);
-    out.set(p.id, r.domElement.toDataURL('image/png'));
+    out.set(p.id, r.domElement.toDataURL('image/webp', 0.9));
     scene.remove(g);
     disposeTree(g);
     await new Promise((res) => setTimeout(res, 0)); // keep the page responsive

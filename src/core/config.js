@@ -6,6 +6,6 @@
 // For a quick comparison you can also add ?art=svg or ?intro=2d to the URL.
 const q = new URLSearchParams(location.search);
 export const CONFIG = {
-  productArt: q.get('art') || '3d',
-  intro: q.get('intro') || '3d',
+  productArt: q.get('art') === 'svg' ? 'svg' : '3d',
+  intro: q.get('intro') === '2d' ? '2d' : '3d',
 };

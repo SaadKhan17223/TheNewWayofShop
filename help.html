@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Help — NOCTÉ</title>
+    <meta name="description" content="Delivery, returns, orders and caring for your NOCTÉ scents. Or write to us." />
+    <meta name="theme-color" content="#1a0c13" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content="Help — NOCTÉ" />
+    <meta property="og:description" content="Delivery, returns, orders and caring for your NOCTÉ scents. Or write to us." />
+  </head>
+  <body class="page page-help">
+    <div class="curtain is-entering" aria-hidden="true"><span class="curtain-flame"></span></div>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="grain" aria-hidden="true"></div>
+    <main id="main">
+      <section class="page-head">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Shop floor</a><span aria-hidden="true">/</span><span aria-current="page">Help</span></nav>
+        <h1>How can we help?</h1>
+        <p class="lede">Answers to the questions we hear most. If yours is not here, write to us and someone from the atelier will reply within a day.</p>
+      </section>
+      <div class="help">
+        <nav class="help-nav" aria-label="Help topics"><a href="#orders">Orders</a><a href="#delivery">Delivery</a><a href="#returns">Returns</a><a href="#care">Care</a><a href="#contact">Contact</a></nav>
+        <div class="help-body">
+          <section id="orders" class="faq-group"><h2>Orders</h2>
+            <details><summary>Can I change or cancel my order?</summary><p>Yes, until it is packed. Write to us with your order number within two hours of ordering and we will change it or cancel it in full.</p></details>
+            <details><summary>Do you gift wrap?</summary><p>Every order is wrapped in our paper with a cotton ribbon at no charge. Add a handwritten note at checkout and we will write it out for you.</p></details>
+            <details><summary>Can I try a scent before buying a full bottle?</summary><p>Visit the atelier for free blotters, or book a consultation. We also send a sample of any perfume with every order.</p></details>
+          </section>
+          <section id="delivery" class="faq-group"><h2>Delivery</h2>
+            <table class="rates"><caption class="sr-only">Delivery options and prices</caption>
+              <thead><tr><th scope="col">Where</th><th scope="col">How long</th><th scope="col">Price</th></tr></thead>
+              <tbody>
+                <tr><td>Collect at the atelier</td><td>Ready the same evening</td><td>Free</td></tr>
+                <tr><td>Paris by courier</td><td>Same night if ordered before 9 pm</td><td>€12</td></tr>
+                <tr><td>France</td><td>2 to 3 working days</td><td>€8, free over €150</td></tr>
+                <tr><td>European Union</td><td>3 to 5 working days</td><td>€18</td></tr>
+                <tr><td>Rest of the world</td><td>5 to 8 working days</td><td>€35</td></tr>
+              </tbody></table>
+            <details><summary>Can perfume be shipped abroad?</summary><p>Yes. Perfume travels by road and air under the rules for small quantities of flammable liquids, which is why international delivery takes a little longer.</p></details>
+          </section>
+          <section id="returns" class="faq-group"><h2>Returns</h2>
+            <details open><summary>What is your returns policy?</summary><p>You can return anything unopened within 30 days for a full refund. If a scent is not right for you after opening, tell us within 14 days and we will exchange it for another.</p></details>
+            <details><summary>How do I send something back?</summary><p>Write to us with your order number and we will email a prepaid label within France, or drop it at the atelier any evening.</p></details>
+          </section>
+          <section id="care" class="faq-group"><h2>Care</h2>
+            <details><summary>How should I store perfume?</summary><p>Somewhere cool and dark, with the cap on. Heat and sunlight change a perfume faster than anything else, so the bathroom shelf is not ideal.</p></details>
+            <details><summary>How long does a candle last?</summary><p>Night Jasmine burns for about 50 hours. Let the first burn reach the edge of the glass and trim the wick before each use. There is more in <a href="/journal/first-burn">our journal</a>.</p></details>
+          </section>
+          <section id="contact" class="contact" aria-labelledby="contact-title">
+            <h2 id="contact-title">Write to us</h2>
+            <form class="form contact-form" novalidate>
+              <div class="field-row">
+                <div class="field"><label for="c-name">Your name</label><input id="c-name" name="name" autocomplete="name" required /></div>
+                <div class="field"><label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" required /></div>
+              </div>
+              <div class="field-row">
+                <div class="field"><label for="c-topic">Topic</label><select id="c-topic" name="topic"><option>A question about a scent</option><option>An order I have placed</option><option>Returns and exchanges</option><option>Press and wholesale</option><option>Something else</option></select></div>
+                <div class="field"><label for="c-order">Order number <span class="opt-l">(optional)</span></label><input id="c-order" name="order" inputmode="numeric" /></div>
+              </div>
+              <div class="field"><label for="c-msg">Message</label><textarea id="c-msg" name="message" rows="5" required maxlength="2000"></textarea></div>
+              <p class="form-error" role="alert"></p>
+              <button class="btn btn-primary" type="submit"><span>Send message</span></button>
+            </form>
+            <div class="contact-done" hidden tabindex="-1"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="/src/pages/help.js"></script>
+  </body>
+</html>

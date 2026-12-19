@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>All scents — NOCTÉ</title>
+    <meta name="description" content="Six perfumes, three things for the home and one for the hands. Filter by type or scent family." />
+    <meta name="theme-color" content="#1a0c13" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content="All scents — NOCTÉ" />
+    <meta property="og:description" content="Six perfumes, three things for the home and one for the hands. Filter by type or scent family." />
+  </head>
+  <body class="page page-shop">
+    <div class="curtain is-entering" aria-hidden="true"><span class="curtain-flame"></span></div>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="grain" aria-hidden="true"></div>
+    <main id="main">
+      <section class="page-head">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Shop floor</a><span aria-hidden="true">/</span><span aria-current="page">All scents</span></nav>
+        <h1>All ten scents</h1>
+        <p class="lede">Six perfumes, three things for the home and one for the hands. Each one is made for a particular hour of the night.</p>
+      </section>
+      <section class="shop" aria-label="Scents">
+        <div class="filters">
+          <div class="chips" role="radiogroup" aria-label="Type" data-filter="group">
+            <button type="button" role="radio" data-v="">Everything</button>
+            <button type="button" role="radio" data-v="Perfume">Perfume</button>
+            <button type="button" role="radio" data-v="Home">Candles and home</button>
+            <button type="button" role="radio" data-v="Body">Body</button>
+          </div>
+          <div class="filter-right">
+            <label class="select"><span>Scent family</span>
+              <select data-filter="family">
+                <option value="">All families</option><option>Amber</option><option>Floral</option><option>Fruity</option><option>Musky</option><option>Smoky</option><option>Woody</option>
+              </select></label>
+            <label class="select"><span>Sort by</span>
+              <select data-sort>
+                <option value="hour">Hour of the night</option><option value="price-asc">Price, low to high</option><option value="price-desc">Price, high to low</option><option value="rating">Best rated</option>
+              </select></label>
+          </div>
+        </div>
+        <p class="result-count" aria-live="polite"></p>
+        <ul class="grid" role="list"></ul>
+        <div class="grid-empty" hidden><p>Nothing matches those filters.</p><button type="button" class="btn btn-ghost" data-reset><span>Show everything</span></button></div>
+      </section>
+      <section class="night" aria-labelledby="night-title">
+        <h2 id="night-title">A night, hour by hour</h2>
+        <p>Follow the evening from the first cup of tea to the last song.</p>
+        <ol class="night-line"></ol>
+      </section>
+    </main>
+    <script type="module" src="/src/pages/shop.js"></script>
+  </body>
+</html>

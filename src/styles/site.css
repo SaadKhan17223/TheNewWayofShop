@@ -154,8 +154,7 @@ body:not(.is-intro) .letterbox { transform: scaleY(0); }
 .topnav { display: flex; gap: 28px; font-size: 14px; }
 .topnav a { text-decoration: none; color: var(--bone-dim); transition: color 0.25s; }
 .topnav a:hover { color: var(--bone); }
-.tray-chip {
-  justify-self: end; display: inline-flex; align-items: center; gap: 8px;
+.tray-chip { display: inline-flex; align-items: center; gap: 8px;
   background: rgba(241, 230, 214, 0.08); border: 1px solid rgba(241, 230, 214, 0.18);
   padding: 7px 8px 7px 14px; border-radius: 999px; font-size: 14px;
   transition: background 0.3s;
@@ -373,7 +372,8 @@ img.bottle { width: 100%; height: 100%; object-fit: contain; object-position: 50
 .btn:active { transform: translateY(1px) scale(0.99); }
 .btn-checkout { width: 100%; margin-top: 10px; background: var(--wine); color: var(--bone); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 4px 0 #3e0f1c; }
 .btn-checkout:hover:not(:disabled) { background: #8e3147; }
-.btn-checkout:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-checkout:disabled, .btn-checkout.is-disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-checkout { text-decoration: none; }
 .btn-primary { background: var(--bone); color: var(--plum-900); }
 .btn-primary:hover { background: #fff7ea; box-shadow: 0 0 24px rgba(255, 214, 150, 0.25); }
 .btn-ghost { background: transparent; color: var(--bone); border-color: rgba(241, 230, 214, 0.3); }
@@ -421,14 +421,6 @@ img.bottle { width: 100%; height: 100%; object-fit: contain; object-position: 50
   justify-self: end; font-size: 13px; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(241, 230, 214, 0.28);
 }
 .row:hover .row-add { border-color: var(--bone); }
-
-/* ───────── Footer ───────── */
-.foot { padding: 70px clamp(20px, 6vw, 90px) 40px; background: #0f060a; border-top: 1px solid rgba(194, 154, 91, 0.25); }
-.foot-mark { font-family: var(--display); font-size: clamp(64px, 16vw, 240px); line-height: 0.85; letter-spacing: 0.12em; color: rgba(241, 230, 214, 0.9); }
-.foot-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-top: 46px; max-width: 900px; }
-.foot h4 { margin: 0 0 8px; font-family: var(--display); font-style: italic; font-weight: 400; font-size: 18px; color: var(--candle); }
-.foot p { margin: 0; color: var(--bone-dim); font-size: 15px; }
-.foot-fine { margin-top: 56px !important; font-size: 12.5px !important; color: var(--smoke) !important; }
 
 /* ───────── Product sheet ───────── */
 .sheet, .drawer, .receipt { position: fixed; inset: 0; z-index: 100; }
@@ -625,7 +617,6 @@ img.bottle { width: 100%; height: 100%; object-fit: contain; object-position: 50
   .btn-checkout { padding: 10px 12px; font-size: 14px; margin-top: 8px; }
   .belt-controls { right: 50%; transform: translateX(50%); }
   .house-cols { grid-template-columns: 1fr; gap: 20px; margin-top: 32px; }
-  .foot-cols { grid-template-columns: 1fr; gap: 22px; }
   .sheet-panel { grid-template-columns: 1fr; inset: 0; border-radius: 0; max-height: none; padding: 12px; }
   .sheet-stage { min-height: 300px; }
   .sheet-info { padding: 20px 16px; }

@@ -1,125 +1,41 @@
-import '@fontsource/bodoni-moda/400.css';
-import '@fontsource/bodoni-moda/500.css';
-import '@fontsource/bodoni-moda/600.css';
-import '@fontsource/bodoni-moda/400-italic.css';
-import '@fontsource-variable/hanken-grotesk';
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/500.css';
-import './style.css';
+import '../core/base.js';
 import { gsap } from 'gsap';
-import { PRODUCTS, byId, bottleSVG } from './products.js';
-import { CONFIG } from './config.js';
+import { PRODUCTS, byId, bottleSVG, reviewsFor, productUrl } from '../data/products.js';
+import { CONFIG } from '../core/config.js';
+import { $, $$, money, REDUCED, wait, toast } from '../core/util.js';
+import { cart, bundleOptions } from '../core/cart.js';
+import { bottleArt, onArt, load3D, want3D, getWorld } from '../core/art.js';
+import { initChrome, openOverlay, closeOverlay } from '../core/chrome.js';
 
-/* ───────────────────────── Product art: 3D sprites or SVG ───────────────────────── */
-let sprites = null; // Map id -> png data url, once the 3D bottles are rendered
-let world = null; // the three.js module, once loaded
-function bottleArt(p, cls = '') {
-  const src = sprites?.get(p.id);
-  if (src) return `<img class="bottle bottle-3d ${cls}" src="${src}" alt="" draggable="false" decoding="async" />`;
-  return bottleSVG(p, cls);
-}
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-function webglOK() {
-  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
-}
-const want3D = (CONFIG.productArt === '3d' || CONFIG.intro === '3d') && webglOK();
-const load3D = want3D
-  ? (async () => {
-      const [mod] = await Promise.all([
-        import('./three-world.js'),
-        document.fonts.load('500 40px "Bodoni Moda"'),
-        document.fonts.load('italic 400 40px "Bodoni Moda"'),
-        document.fonts.load('500 20px "Hanken Grotesk Variable"'),
-      ]);
-      world = mod;
-      return mod;
-    })().catch((e) => { console.warn('3D unavailable, using SVG art', e); return null; })
-  : Promise.resolve(null);
-load3D.then(async (mod) => {
-  if (!mod || CONFIG.productArt !== '3d') return;
-  try {
-    sprites = await mod.renderSprites(PRODUCTS);
-    applyArt();
-  } catch (e) { console.warn('Could not render 3D bottles, keeping SVG art', e); }
-});
-function applyArt() {
-  buildBelt();
-  buildIndex();
-  renderTray();
-  renderDrawer();
-}
-
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const money = (n) => '€' + n.toFixed(2);
-const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const body = document.body;
-
-/* ───────────────────────── Cart state ───────────────────────── */
-const cart = new Map(); // key -> { key, ids, name, sub, unit, qty }
-const cartTotal = () => [...cart.values()].reduce((s, l) => s + l.unit * l.qty, 0);
-const cartUnits = () => [...cart.values()].reduce((s, l) => s + l.ids.length * l.qty, 0);
-
-function partnerFor(p) {
-  const i = PRODUCTS.indexOf(p);
-  // pair perfumes with a candle or mist, and everything else with a perfume
-  const isScent = /parfum|Extrait|toilette/i.test(p.kind);
-  const pool = PRODUCTS.filter((q) => q !== p && (isScent ? !/parfum|Extrait|toilette/i.test(q.kind) : /parfum/i.test(q.kind)));
-  return pool[i % pool.length];
-}
-function setFor(p) {
-  const picks = ['night-jasmine', 'incense-nine', 'milk-musk', 'cedar-hour'].map(byId).filter((q) => q !== p);
-  return [picks[0], picks[1]];
-}
-function bundleOptions(p) {
-  const partner = partnerFor(p);
-  const [s1, s2] = setFor(p);
-  const two = p.price * 2;
-  const pair = p.price + partner.price;
-  const set = p.price + s1.price + s2.price;
-  return [
-    { id: 'one', title: 'One', sub: p.size, ids: [p.id], full: p.price, price: p.price, name: p.name },
-    { id: 'two', title: 'Two of this', sub: 'Keep one, give one. Save 10%', ids: [p.id, p.id], full: two, price: two * 0.9, name: `${p.name}, two` },
-    { id: 'pair', title: `Pair with ${partner.name}`, sub: `${partner.kind}. Save 10%`, ids: [p.id, partner.id], full: pair, price: pair * 0.9, name: `${p.name} + ${partner.name}` },
-    { id: 'set', title: 'The late evening set', sub: `With ${s1.name} and ${s2.name}. Save 15%`, ids: [p.id, s1.id, s2.id], full: set, price: set * 0.85, name: `${p.name} evening set` },
-  ];
-}
-function addLine(opt) {
-  const key = opt.id === 'one' ? opt.ids[0] : `${opt.ids.join('+')}:${opt.id}`;
-  const line = cart.get(key);
-  if (line) line.qty += 1;
-  else cart.set(key, { key, ids: opt.ids, name: opt.name, sub: opt.sub, unit: Math.round(opt.price * 100) / 100, qty: 1 });
-  syncCart();
-}
-const addSingle = (p) => addLine(bundleOptions(p)[0]);
+initChrome('home');
 
 /* ───────────────────────── Register + tray ───────────────────────── */
 const regEl = $('.reg-total');
 const regState = { v: 0 };
-function syncCart({ bump = true } = {}) {
-  const total = cartTotal();
-  const units = cartUnits();
+const checkoutBtn = $('.register .btn-checkout');
+function syncCart(meta = {}) {
+  const total = cart.total();
+  const units = cart.units();
   gsap.to(regState, {
-    v: total, duration: REDUCED ? 0 : 0.9, ease: 'power3.out',
+    v: total, duration: REDUCED || meta.initial ? 0 : 0.9, ease: 'power3.out',
     onUpdate: () => (regEl.textContent = money(regState.v)),
   });
-  if (bump) {
+  if (meta.added) {
     const reg = $('.register');
     reg.classList.remove('is-bump'); void reg.offsetWidth; reg.classList.add('is-bump');
   }
-  $('.tray-count').textContent = units;
-  if (bump && units) gsap.fromTo('.tray-count', { scale: 1.5 }, { scale: 1, duration: 0.5, ease: 'back.out(3)' });
-  $$('.btn-checkout').forEach((b) => (b.disabled = units === 0));
+  checkoutBtn.classList.toggle('is-disabled', units === 0);
+  checkoutBtn.setAttribute('aria-disabled', String(units === 0));
   renderTray();
-  renderDrawer();
 }
+checkoutBtn.addEventListener('click', (e) => { if (!cart.units()) { e.preventDefault(); toast('Drag a scent onto the tray first'); } });
 
 const trayEl = $('#tray');
 const trayItems = $('.tray-items');
 let lastTrayCount = 0;
 function renderTray() {
-  const ids = [];
-  for (const l of cart.values()) for (let q = 0; q < l.qty; q++) ids.push(...l.ids);
+  const ids = cart.unitIds();
   const shown = ids.slice(-7);
   trayEl.classList.toggle('has-items', ids.length > 0);
   const more = $('.tray-more');
@@ -141,7 +57,7 @@ function renderTray() {
     el.innerHTML = bottleArt(p);
     trayItems.appendChild(el);
   });
-  if (ids.length > lastTrayCount && trayItems.lastElementChild && !REDUCED) {
+  if (ids.length > lastTrayCount && lastTrayCount >= 0 && trayItems.lastElementChild && !REDUCED && lastTrayCount !== -1) {
     gsap.from(trayItems.lastElementChild, { y: -50, scaleY: 1.15, duration: 0.7, ease: 'bounce.out' });
   }
   lastTrayCount = ids.length;
@@ -364,7 +280,7 @@ track.addEventListener('pointerdown', (e) => {
       gsap.to(ghost, {
         x: tr.left + tr.width / 2 - tw / 2, y: tr.bottom - th * 0.75, scale: 0.4, rotation: 0, opacity: 0.0,
         duration: 0.45, ease: 'power2.in',
-        onComplete: () => { ghost.remove(); item.classList.remove('is-lifted'); addSingle(p); toast(`${p.name} is on your tray`); },
+        onComplete: () => { ghost.remove(); item.classList.remove('is-lifted'); cart.addSingle(p); toast(`${p.name} is on your tray`); },
       });
     } else {
       const r = item.querySelector('.item-bottle').getBoundingClientRect();
@@ -386,52 +302,16 @@ track.addEventListener('click', (e) => {
 });
 track.addEventListener('dragstart', (e) => e.preventDefault());
 
-/* ───────────────────────── Overlays ───────────────────────── */
-let lastFocus = null;
-function openOverlay(el) {
-  lastFocus = document.activeElement;
-  el.hidden = false;
-  body.classList.add('is-locked');
-  requestAnimationFrame(() => $('.sheet-close', el)?.focus({ preventScroll: true }));
-}
-function closeOverlay(el, after) {
-  const panel = el.querySelector('.sheet-panel, .drawer-panel, .printer');
-  const back = el.querySelector('[class$="backdrop"]');
-  const isDrawer = el.id === 'drawer';
-  gsap.to(panel, { opacity: 0, x: isDrawer ? 60 : 0, scale: isDrawer ? 1 : 0.97, duration: 0.3, ease: 'power2.in' });
-  gsap.to(back, {
-    opacity: 0, duration: 0.3,
-    onComplete: () => {
-      el.hidden = true;
-      if (el.id === 'sheet') world?.unmountViewer();
-      gsap.set([panel, back], { clearProps: 'all' });
-      if (!$$('.sheet, .drawer, .receipt').some((o) => !o.hidden)) body.classList.remove('is-locked');
-      lastFocus?.focus?.({ preventScroll: true });
-      after?.();
-    },
-  });
-}
-document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
-  const open = ['#receipt', '#sheet', '#drawer'].map((s) => $(s)).find((o) => !o.hidden);
-  if (open) open.id === 'receipt' ? closeReceipt(false) : closeOverlay(open);
-});
-$$('[data-close]', $('#sheet')).forEach((b) => b.addEventListener('click', () => closeOverlay($('#sheet'))));
-$$('[data-close]', $('#drawer')).forEach((b) => b.addEventListener('click', () => closeOverlay($('#drawer'))));
-
-/* Product sheet */
+/* ───────────────────────── Quick-view sheet ───────────────────────── */
 const sheet = $('#sheet');
 let sheetProduct = null;
-const REVIEWS = [
-  ['Mira K.', 'Strangers stop me on the stairs to ask what it is. I keep it a secret.'],
-  ['Jonah R.', 'Lasts from dinner until I get home. Softer by the end, which I like.'],
-  ['Léa D.', 'Bought it for the bottle, kept buying it for the dry-down.'],
-  ['Sami A.', 'Smells expensive without shouting. My partner steals it.'],
-  ['Inès B.', 'The candle fills the whole flat in twenty minutes.'],
-  ['Theo W.', 'A winter scent that somehow works in June too.'],
-];
-function openSheet(p, from) {
+const closeSheet = (after) => closeOverlay(sheet, after);
+$$('[data-close]', sheet).forEach((b) => b.addEventListener('click', () => closeSheet()));
+sheet.addEventListener('overlay:escape', () => closeSheet());
+sheet.addEventListener('overlay:closed', () => getWorld()?.unmountViewer());
+function openSheet(p) {
   sheetProduct = p;
+  const world = getWorld();
   const stage = $('.sheet-stage', sheet);
   $('.sheet-bottle', sheet).innerHTML = bottleSVG(p);
   const live = world && CONFIG.productArt === '3d';
@@ -451,8 +331,8 @@ function openSheet(p, from) {
         <span class="price">${o.full !== o.price ? `<s>${money(o.full)}</s>` : ''}${money(o.price)}</span></label>`
     )
     .join('');
-  const off = PRODUCTS.indexOf(p) % 4;
-  $('.reviews', sheet).innerHTML = REVIEWS.slice(off, off + 3)
+  $('.sheet-more', sheet).href = productUrl(p);
+  $('.reviews', sheet).innerHTML = reviewsFor(p)
     .map(([n, t]) => `<article class="review"><span class="stars" aria-hidden="true">★★★★★</span><p>“${t}”</p><footer><span class="avatar">${n[0]}${n.split(' ')[1][0]}</span>${n}</footer></article>`)
     .join('');
   openOverlay(sheet);
@@ -472,138 +352,27 @@ function selectedOption() {
 }
 $('[data-act="add"]', sheet).addEventListener('click', () => {
   const o = selectedOption();
-  addLine(o);
+  cart.add(o);
   toast(`${o.name} is on your tray`);
-  closeOverlay(sheet);
+  closeSheet();
 });
 $('[data-act="buy"]', sheet).addEventListener('click', () => {
-  addLine(selectedOption());
-  closeOverlay(sheet, () => openReceipt());
+  cart.add(selectedOption());
+  closeSheet(() => (location.href = '/checkout'));
 });
-
-/* Drawer */
-const drawer = $('#drawer');
-function renderDrawer() {
-  drawer.classList.toggle('is-empty', cart.size === 0);
-  $('.drawer-lines', drawer).innerHTML = [...cart.values()]
-    .map(
-      (l) => `<li class="line" data-key="${l.key}">
-        <div class="line-thumb">${bottleArt(byId(l.ids[0]))}</div>
-        <div><b>${l.name}</b><small>${l.sub}</small></div>
-        <div class="line-right">${money(l.unit * l.qty)}
-          <div class="qty"><button type="button" data-q="-1" aria-label="One fewer ${l.name}">−</button><span>${l.qty}</span><button type="button" data-q="1" aria-label="One more ${l.name}">+</button></div>
-        </div></li>`
-    )
-    .join('');
-  $('.drawer-sum', drawer).textContent = money(cartTotal());
-}
-$('.drawer-lines', drawer).addEventListener('click', (e) => {
-  const b = e.target.closest('[data-q]');
-  if (!b) return;
-  const key = b.closest('.line').dataset.key;
-  const l = cart.get(key);
-  l.qty += Number(b.dataset.q);
-  if (l.qty <= 0) cart.delete(key);
-  syncCart();
-});
-$('.tray-chip').addEventListener('click', () => {
-  openOverlay(drawer);
-  if (!REDUCED) {
-    gsap.from($('.drawer-backdrop', drawer), { opacity: 0, duration: 0.3 });
-    gsap.from($('.drawer-panel', drawer), { x: '100%', duration: 0.6, ease: 'power4.out' });
-  }
-});
-$('.drawer-foot .btn-checkout').addEventListener('click', () => closeOverlay(drawer, () => openReceipt()));
-$('.register .btn-checkout').addEventListener('click', () => openReceipt());
-
-/* Receipt */
-const receipt = $('#receipt');
-function barcode(seed) {
-  let s = seed, x = 0, out = '';
-  const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
-  while (x < 196) {
-    const w = 1 + Math.floor(rnd() * 3);
-    out += `<rect x="${x}" y="0" width="${w}" height="44" fill="#241318"/>`;
-    x += w + 1 + Math.floor(rnd() * 3);
-  }
-  return `<svg viewBox="0 0 200 44" aria-hidden="true">${out}</svg>`;
-}
-function openReceipt() {
-  if (!cart.size) return;
-  receipt.classList.remove('is-done');
-  const order = Math.floor(100000 + Math.random() * 899999);
-  const now = new Date();
-  const date = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-  const time = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-  const lines = [...cart.values()];
-  const full = lines.reduce((s, l) => s + l.ids.reduce((a, id) => a + byId(id).price, 0) * l.qty, 0);
-  const total = cartTotal();
-  const thumbs = [...new Set(lines.flatMap((l) => l.ids))].slice(0, 6).map((id) => bottleArt(byId(id))).join('');
-  $('#paper').innerHTML = `
-    <div class="p-row p-mark">NOCTÉ</div>
-    <div class="p-row p-title">Evening receipt</div>
-    <div class="p-row p-meta">${date}, ${time}<br/>Order ${order}</div>
-    <hr class="p-row p-rule"/>
-    <div class="p-row p-thumbs">${thumbs}</div>
-    <hr class="p-row p-rule"/>
-    ${lines.map((l) => `<div class="p-row p-line"><span>${l.qty > 1 ? l.qty + ' × ' : ''}${l.name}<small>${l.sub}</small></span><span>${money(l.unit * l.qty)}</span></div>`).join('')}
-    <hr class="p-row p-rule"/>
-    ${full - total > 0.004 ? `<div class="p-row p-sub"><span>Bundle savings</span><span>−${money(full - total)}</span></div>` : ''}
-    <div class="p-row p-sub"><span>Gift wrap</span><span>Free</span></div>
-    <div class="p-row p-total"><span>Total</span><span>${money(total)}</span></div>
-    <div class="p-row p-bar">${barcode(order)}</div>
-    <div class="p-row p-foot"><em>Wear the evening.</em>Sample receipt. No payment was taken.</div>`;
-  openOverlay(receipt);
-  $('.printer-close', receipt).focus({ preventScroll: true });
-  const wrap = $('.paper-wrap', receipt);
-  const rows = $$('.p-row', receipt);
-  if (REDUCED) { receipt.classList.add('is-done'); return; }
-  wrap.style.overflow = 'hidden';
-  const tl = gsap.timeline({ onComplete: () => { wrap.style.overflow = ''; receipt.classList.add('is-done'); } });
-  tl.from($('.receipt-backdrop', receipt), { opacity: 0, duration: 0.35 })
-    .from($('.printer', receipt), { y: 40, opacity: 0, scale: 0.96, duration: 0.6, ease: 'power3.out' }, 0)
-    .from($('.printer-actions', receipt), { opacity: 0, duration: 0.4 }, 0.2)
-    .from('#paper', { yPercent: -100, duration: 0.25 + rows.length * 0.13, ease: 'steps(' + rows.length * 3 + ')' }, 0.45)
-    .from(rows, { opacity: 0, duration: 0.05, stagger: 0.13 }, 0.5);
-}
-function closeReceipt(clear) {
-  closeOverlay(receipt, () => {
-    if (clear) { cart.clear(); syncCart({ bump: false }); toast('Thank you. Your tray is clear.'); }
-  });
-}
-$('[data-act="print"]', receipt).addEventListener('click', () => window.print());
-$('[data-act="done"]', receipt).addEventListener('click', () => closeReceipt(true));
-$('.printer-close', receipt).addEventListener('click', () => closeReceipt(false));
-
-/* Toast */
-let toastT;
-function toast(msg) {
-  const t = $('.toast');
-  t.textContent = msg;
-  t.classList.add('is-on');
-  clearTimeout(toastT);
-  toastT = setTimeout(() => t.classList.remove('is-on'), 2200);
-}
 
 /* ───────────────────────── Index list ───────────────────────── */
 function buildIndex() {
   $('.index-list').innerHTML = PRODUCTS.map(
-    (p) => `<li><button type="button" class="row" data-id="${p.id}">
+    (p) => `<li><a class="row" href="${productUrl(p)}">
       <span class="row-thumb">${bottleArt(p)}</span>
       <span class="row-name">${p.name}<small>${p.kind}, ${p.size}</small></span>
       <span class="row-notes">${p.notes.top}, ${p.notes.heart.toLowerCase()}, ${p.notes.base.toLowerCase()}</span>
       <span class="row-price">${money(p.price)}</span>
       <span class="row-add">View</span>
-    </button></li>`
+    </a></li>`
   ).join('');
 }
-$('.index-list').addEventListener('click', (e) => {
-  const r = e.target.closest('.row');
-  if (r) openSheet(byId(r.dataset.id), r);
-});
-
-/* ───────────────────────── Top bar ───────────────────────── */
-addEventListener('scroll', () => $('.topbar').classList.toggle('is-scrolled', scrollY > 40), { passive: true });
 
 /* ───────────────────────── Opening sequence ───────────────────────── */
 function sceneIn(fast = false) {
@@ -644,6 +413,15 @@ function runIntro() {
     intro.remove();
     body.classList.remove('is-intro');
   };
+  const replay = new URLSearchParams(location.search).get('intro') === 'play';
+  let seen = false;
+  try { seen = sessionStorage.getItem('nocte-intro-seen') === '1'; sessionStorage.setItem('nocte-intro-seen', '1'); } catch {}
+  if (seen && !replay && !REDUCED) {
+    gsap.set('.letterbox', { scaleY: 0 });
+    gsap.to(intro, { opacity: 0, duration: 0.6, delay: 0.1, onComplete: finish });
+    sceneIn(true);
+    return;
+  }
   if (REDUCED) {
     gsap.set('.niche-light', { opacity: 1 });
     gsap.set('.letterbox', { scaleY: 0 });
@@ -728,7 +506,9 @@ buildNiches();
 splitHeadline();
 buildBelt();
 buildIndex();
-syncCart({ bump: false });
+syncCart({ initial: true });
+cart.subscribe(syncCart);
+onArt(() => { buildBelt(); buildIndex(); renderTray(); });
 beltLoop();
 startMotes();
 runIntro();

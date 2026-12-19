@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Checkout — NOCTÉ</title>
+    <meta name="description" content="Review your tray and choose how you would like your scents delivered." />
+    <meta name="theme-color" content="#1a0c13" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content="Checkout — NOCTÉ" />
+    <meta property="og:description" content="Review your tray and choose how you would like your scents delivered." />
+  </head>
+  <body class="page page-checkout">
+    <div class="curtain is-entering" aria-hidden="true"><span class="curtain-flame"></span></div>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="grain" aria-hidden="true"></div>
+    <main id="main">
+      <section class="page-head page-head--short">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Shop floor</a><span aria-hidden="true">/</span><span aria-current="page">Checkout</span></nav>
+        <h1>Checkout</h1>
+      </section>
+      <div class="checkout"></div>
+      <div class="receipt" id="receipt" role="dialog" aria-modal="true" aria-label="Your receipt" hidden>
+        <div class="receipt-backdrop"></div>
+        <div class="printer">
+          <div class="printer-head"><span class="printer-led"></span><span class="printer-slot"></span></div>
+          <div class="paper-wrap"><article class="paper" id="paper"></article></div>
+          <div class="printer-actions">
+            <button type="button" class="btn btn-primary" data-act="print"><span>Print or save as PDF</span></button>
+            <a class="btn btn-ghost" href="/" data-act="done"><span>Back to the shop floor</span></a>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="/src/pages/checkout.js"></script>
+  </body>
+</html>

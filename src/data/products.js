@@ -276,3 +276,85 @@ export function bottleSVG(p, cls = '') {
   const u = `${p.id}-${uidN++}`;
   return `<svg class="bottle ${cls}" viewBox="0 0 120 200" aria-hidden="true" focusable="false">${defs(u, p)}${SHAPES[p.shape](u, p)}</svg>`;
 }
+
+/* ───────── Long-form details used by the shop and product pages ───────── */
+const GROUP = { 'Eau de parfum': 'Perfume', Extrait: 'Perfume', 'Eau de toilette': 'Perfume', Candle: 'Home', 'Room mist': 'Home', Incense: 'Home', 'Hand balm': 'Body' };
+const EXTRA = {
+  'ember-oud': {
+    family: 'Amber', hour: '11 pm', hourTitle: 'The last log on the fire',
+    story: 'Ember Oud is the moment a dinner party stops being polite. The fire is low, someone has opened the good bottle, and the room smells of smoke and warm resin. We built it around a dark Laotian oud and softened it with honey so it never turns sharp.',
+    wear: 'Two sprays on the collarbone. It grows warmer over the first hour, so start lighter than you think.',
+    longevity: '10 to 12 hours', sillage: 'Strong', ingredients: 'Alcohol, fragrance, water. Contains natural oud oil, saffron absolute and labdanum resin.',
+  },
+  'velvet-fig': {
+    family: 'Fruity', hour: '12 am', hourTitle: 'A garden after the party',
+    story: 'Velvet Fig started with a fig tree in a courtyard behind the atelier. At midnight in August the leaves give off a green, almost milky smell. We kept the leaf, added the soft pulp of the fruit and let sandalwood carry it home.',
+    wear: 'Spray on the wrists and through your hair. It is gentle enough for daytime too.',
+    longevity: '6 to 8 hours', sillage: 'Moderate', ingredients: 'Alcohol, fragrance, water. Contains fig leaf accord, orris butter and Australian sandalwood.',
+  },
+  'salt-smoke': {
+    family: 'Smoky', hour: '1 am', hourTitle: 'A bonfire on a cold beach',
+    story: 'Salt & Smoke is the walk back from the sea when the fire is still glowing behind you. Birch tar gives the smoke, a mineral salt accord keeps it clean, and driftwood holds the whole thing together until morning.',
+    wear: 'An extrait, so one dab behind each ear is enough.',
+    longevity: '12 hours or more', sillage: 'Moderate', ingredients: 'Perfume oil base. Contains birch tar, juniper berry oil, clary sage and ambrette.',
+  },
+  'night-jasmine': {
+    family: 'Floral', hour: '9 pm', hourTitle: 'When the jasmine opens',
+    story: 'Jasmine sambac releases most of its scent after sunset, which is when our candle wants to be lit. We pour it into ribbed amber glass with a cotton wick and a coconut and rapeseed wax that burns slow and clean.',
+    wear: 'Let the first burn reach the edge of the glass, about two hours. After that, burn for up to four hours at a time.',
+    longevity: 'About 50 hours of burning', sillage: 'Fills a room', ingredients: 'Coconut and rapeseed wax, cotton wick, fragrance. Contains jasmine sambac absolute.',
+  },
+  'cedar-hour': {
+    family: 'Woody', hour: '10 pm', hourTitle: 'An hour with a book',
+    story: 'Cedar Hour turns any room into a library with the lamps on. Atlas cedar does most of the work, with cypress to brighten it and a little vetiver that smells like old paper.',
+    wear: 'Two sprays high in the air, or one on a pillow before bed.',
+    longevity: 'A few hours in a room', sillage: 'Room-filling', ingredients: 'Water, alcohol, fragrance. Contains Atlas cedarwood, cypress and vetiver oils.',
+  },
+  'rose-noire': {
+    family: 'Floral', hour: '2 am', hourTitle: 'The last dance',
+    story: 'Rose Noire is a rose seen by candlelight, almost black. We darken Turkish rose with plum and blackcurrant, then let patchouli and a thread of oud keep it close to the skin.',
+    wear: 'One spray on the inside of each wrist, pressed together. Best worn close.',
+    longevity: '8 to 10 hours', sillage: 'Close to strong', ingredients: 'Alcohol, fragrance, water. Contains Turkish rose oil, blackcurrant bud absolute and patchouli heart.',
+  },
+  'milk-musk': {
+    family: 'Musky', hour: '3 am', hourTitle: 'Back under the covers',
+    story: 'Milk & Musk is the quiet end of the night. A rich balm that smells of clean skin and a soft cashmere jumper, made for hands that have been out in the cold.',
+    wear: 'Warm a little between your palms and press into the backs of your hands and wrists.',
+    longevity: 'Soft scent for 2 to 3 hours', sillage: 'Skin close', ingredients: 'Shea butter, sweet almond oil, beeswax, fragrance, vitamin E.',
+  },
+  'incense-nine': {
+    family: 'Smoky', hour: '8 pm', hourTitle: 'Lighting up the atelier',
+    story: 'We light one of these every evening when the doors open. Nine is the number of the batch that finally got it right: frankincense, myrrh and a pinch of clove, rolled by hand on bamboo.',
+    wear: 'Light the tip, let the flame catch for a few seconds, then blow it out and let it smoulder in a holder.',
+    longevity: 'About 40 minutes per stick', sillage: 'Room-filling', ingredients: 'Bamboo, charcoal, natural resins, essential oils.',
+  },
+  'amber-rain': {
+    family: 'Amber', hour: '10 pm', hourTitle: 'The storm has passed',
+    story: 'Amber Rain smells of warm streets after a summer storm. Petrichor and neroli rise first, then a golden amber resin and vanilla settle in for the night.',
+    wear: 'Spray on the chest so the warmth of your skin can lift it.',
+    longevity: '8 to 10 hours', sillage: 'Moderate', ingredients: 'Alcohol, fragrance, water. Contains benzoin, neroli oil and Madagascan vanilla.',
+  },
+  'tea-vetiver': {
+    family: 'Woody', hour: '7 pm', hourTitle: 'Tea before the evening starts',
+    story: 'Tea Vetiver is the cup you make before going out. Smoky lapsang souchong leaves meet the wet, earthy roots of Haitian vetiver, with yuzu to wake it up.',
+    wear: 'Three sprays, anywhere. It is the lightest of the ten and easy to wear every day.',
+    longevity: '5 to 7 hours', sillage: 'Light to moderate', ingredients: 'Alcohol, fragrance, water. Contains Haitian vetiver, black tea absolute and yuzu oil.',
+  },
+};
+PRODUCTS.forEach((p) => Object.assign(p, { group: GROUP[p.kind] }, EXTRA[p.id]));
+
+export const REVIEWS = [
+  ['Mira K.', 'Strangers stop me on the stairs to ask what it is. I keep it a secret.'],
+  ['Jonah R.', 'Lasts from dinner until I get home. Softer by the end, which I like.'],
+  ['Léa D.', 'Bought it for the bottle, kept buying it for the dry-down.'],
+  ['Sami A.', 'Smells expensive without shouting. My partner steals it.'],
+  ['Inès B.', 'Fills the whole flat in twenty minutes. I light it every evening now.'],
+  ['Theo W.', 'Feels like a winter scent but somehow works in June too.'],
+  ['Hana O.', 'The bottle sits on my dresser like a small sculpture.'],
+  ['Marc L.', 'I wear it to work and nobody believes it is the same one I wear out.'],
+];
+export const reviewsFor = (p, n = 3) => {
+  const off = PRODUCTS.indexOf(p) % (REVIEWS.length - n + 1);
+  return REVIEWS.slice(off, off + n);
+};
+export const productUrl = (p) => `/scents/${p.id}`;
