@@ -5,7 +5,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/scents/:id", "destination": "/product.html" },
-    { "source": "/journal/:slug", "destination": "/article.html" }
+    { "source": "/scents/:id", "destination": "/product" },
+    { "source": "/journal/:slug", "destination": "/article" }
   ]
 }
